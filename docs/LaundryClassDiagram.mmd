@@ -1,0 +1,294 @@
+classDiagram
+direction TB
+
+class LayananLaundry {
+  <<abstract>>
+  -double tarif
+  +LayananLaundry(tarif: double)
+  +getTarif() double
+  +setTarif(tarif: double) void
+  +hitungHarga() double*
+  +estimasiSelesaiJam() int*
+}
+
+class LaundryKiloan {
+  -double berat
+  +LaundryKiloan(tarif: double, berat: double)
+  +getBerat() double
+  +hitungHarga() double
+  +estimasiSelesaiJam() int
+}
+
+class LaundrySatuan {
+  -int jumlah
+  -String jenisItem
+  +LaundrySatuan(tarif: double, jumlah: int, jenisItem: String)
+  +getJumlah() int
+  +getJenisItem() String
+  +hitungHarga() double
+  +estimasiSelesaiJam() int
+}
+
+class LaundryCampuran {
+  -double berat
+  -double tarifItem
+  -int jumlah
+  -String jenisItem
+  +LaundryCampuran(tarifPerKg: double, berat: double, tarifItem: double, jumlah: int, jenisItem: String)
+  +getBerat() double
+  +getTarifItem() double
+  +getJumlah() int
+  +getJenisItem() String
+  +hitungHarga() double
+  +estimasiSelesaiJam() int
+}
+
+class AuthService {
+  <<utility>>
+  -AuthService()
+  +login(username: String, password: char[]) UserSession$
+  +register(username: String, password: char[], namaLengkap: String, noHp: String, alamat: String) void$
+  +resetPassword(username: String, identitas: String, passwordBaru: char[]) boolean$
+  +updateProfile(session: UserSession, namaLengkap: String, noHp: String, email: String, alamat: String, fotoProfil: String) void$
+  +changePassword(session: UserSession, passwordLama: char[], passwordBaru: char[]) void$
+  +setAccountStatus(session: UserSession, status: String) void$
+  +activateAccount(admin: UserSession, idUser: int) void$
+  +deleteAccount(session: UserSession, password: char[]) void$
+  ~catatLog(connection: Connection, session: UserSession, aksi: String, keterangan: String) void$
+  -catatLog(connection: Connection, idUser: int, username: String, role: String, aksi: String, keterangan: String) void$
+  -hasOtherActiveAdmin(connection: Connection, userId: int) boolean$
+  -passwordMatches(connection: Connection, idUser: int, password: char[]) boolean$
+  -rollback(connection: Connection, cause: Exception) void$
+  -hashPassword(password: char[]) String$
+}
+
+class UserSession {
+  +String ROLE_ADMIN$
+  +String ROLE_PELANGGAN$
+  -int idUser
+  -String username
+  -String namaLengkap
+  -String noHp
+  -String email
+  -String alamat
+  -String role
+  -Integer idPelanggan
+  -String fotoProfil
+  -String statusAkun
+  +UserSession(idUser: int, username: String, namaLengkap: String, noHp: String, alamat: String, role: String, idPelanggan: Integer)
+  +UserSession(idUser: int, username: String, namaLengkap: String, noHp: String, email: String, alamat: String, role: String, idPelanggan: Integer, fotoProfil: String, statusAkun: String)
+  +getIdUser() int
+  +getUsername() String
+  +getNamaLengkap() String
+  +getNoHp() String
+  +getEmail() String
+  +getAlamat() String
+  +getRole() String
+  +getIdPelanggan() Integer
+  +getFotoProfil() String
+  +getStatusAkun() String
+  +updateProfile(namaLengkap: String, noHp: String, email: String, alamat: String, fotoProfil: String) void
+  +updateStatusAkun(statusAkun: String) void
+}
+
+class KoneksiDatabase {
+  <<utility>>
+  -String URL$
+  -String USER$
+  -String PASS$
+  +getConnection() Connection$
+}
+
+class LoginForm {
+  -String PREF_USERNAME$
+  -String PREF_PASSWORD$
+  -Preferences PREFERENCES$
+  -JTextField username
+  -JPasswordField password
+  -JCheckBox ingatSaya
+  -JButton tombolMata
+  -char echoChar
+  +LoginForm()
+  -tambahField(panel: JPanel, row: int, label: String, input: Component) void
+  -muatKredensialTersimpan() void
+  -togglePasswordVisibility() void
+  ~simpanKredensial(namaPengguna: String, kataSandi: char[]) void$
+  -simpanAtauHapusKredensial() void
+  ~isiKredensial(namaPengguna: String, kataSandi: char[]) void
+  +bukaLogin() void
+  -masuk() void
+  -dialogLupaPassword() void
+  +main(args: String[]) void$
+}
+
+class RegisterForm {
+  -LoginForm loginForm
+  -JTextField username
+  -JPasswordField password
+  -JTextField namaLengkap
+  -JTextField noHp
+  -JTextField alamat
+  +RegisterForm(loginForm: LoginForm)
+  -tambahField(panel: JPanel, row: int, label: String, input: Component) void
+  -daftar() void
+}
+
+class FormLaundry {
+  <<mainUI>>
+  -UserSession userSession
+  -boolean customerMode
+  -DefaultTableModel model
+  -DefaultTableModel modelRiwayat
+  -DefaultTableModel modelDibatalkan
+  -DefaultTableModel modelPencarian
+  -DefaultTableModel modelSampahPesanan
+  -DefaultTableModel modelAkun
+  -DefaultTableModel modelLog
+  -DefaultTableModel modelOmzet
+  -DefaultTableModel modelPelanggan
+  -DefaultTableModel modelSampahPelanggan
+  -DefaultTableModel modelKategori
+  -DefaultTableModel modelTerbaru
+  -ArrayList~LayananLaundry~ daftarLayanan
+  -JTextField tfPelanggan
+  -JComboBox~String~ cbTipe
+  -JComboBox~String~ cbItem
+  -JTextField tfTarif
+  -JTextField tfTarifItem
+  -JTextField tfBerat
+  -JTextField tfJumlah
+  -JComboBox~String~ cbMetodeAmbil
+  -JComboBox~String~ cbMetodeBayar
+  -boolean suaraAktif
+  -JButton tombolSuara
+  -Set~Integer~ pesananSiapSebelumnya
+  -Timer timerNotifikasi
+  -boolean pemeriksaanNotifikasiBerjalan
+  +FormLaundry(userSession: UserSession)
+  -buatHeader() JPanel
+  -buatSidebar() JPanel
+  -buatTabStatus() JTabbedPane
+  -buatFormPesanan() JPanel
+  -buatHalamanAktif() JPanel
+  -buatHalamanRiwayat() JPanel
+  -buatHalamanOmzet() JPanel
+  -tampilkanHalaman(halaman: String) void
+  -toggleSuara() void
+  -mulaiPemantauanNotifikasi() void
+  -periksaNotifikasiPelanggan() void
+  -perbaruiNotifikasiPelanggan() void
+  -bukaProfilSaya() void
+  -gantiPassword() void
+  -logout() void
+  -muatData() void
+  -muatUlangTampilan() void
+  -muatAkun() void
+  -muatLog() void
+  -muatOmzet() void
+  -muatSampah() void
+  -tambah() void
+  -timbangDanHitung() void
+  -verifikasiLunas() void
+  -bayarSekarang() void
+  -lanjutTahap() void
+  -perbaruiStatus(idPesanan: int, statusBaru: String) void
+  -batalkanPesanan() void
+  -pulihkanSampah(table: JTable, pesanan: boolean) void
+  -hapusPermanen(table: JTable, pesanan: boolean) void
+  -aktifkanAkunTerpilih() void
+  -pesanLagi() void
+  -tandaiFavorit() void
+  -eksporOmzetCsv() void
+  -cetakOmzetPdf() void
+  -layananDariBaris(rs: ResultSet) LayananLaundry
+  -layananBelumDinilai() LayananLaundry
+  -estimasiSelesaiJam(tipe: String, item: String) int
+}
+
+class BrandLogoHelper {
+  <<utility>>
+  -int LOGO_WIDTH$
+  -int LOGO_HEIGHT$
+  -BufferedImage cachedLogo$
+  -BrandLogoHelper()
+  +ensureLogoExists() File$
+  +logoImage() BufferedImage$
+  +logoIcon(width: int, height: int) ImageIcon$
+  +logoIconOnDark(width: int, height: int) ImageIcon$
+  +createBrandPanel() JPanel$
+  -createLogoImage(lightText: boolean) BufferedImage$
+}
+
+class Main {
+  +main(args: String[]) void$
+}
+
+class HamburgerIcon {
+  <<privateNested>>
+  +getIconWidth() int
+  +getIconHeight() int
+  +paintIcon(component: Component, graphics: Graphics, x: int, y: int) void
+}
+
+class StatusBadgeRenderer {
+  <<privateNested>>
+  +getTableCellRendererComponent(table: JTable, value: Object, selected: boolean, focus: boolean, row: int, column: int) Component
+}
+
+class TrashEntry {
+  <<privateNested>>
+  -boolean pesanan
+  -int id
+  -TrashEntry(pesanan: boolean, id: int)
+}
+
+class JFrame {
+  <<external>>
+}
+
+class JDialog {
+  <<external>>
+}
+
+class Icon {
+  <<interface>>
+}
+
+class DefaultTableCellRenderer {
+  <<external>>
+}
+
+LayananLaundry <|-- LaundryKiloan
+LayananLaundry <|-- LaundrySatuan
+LayananLaundry <|-- LaundryCampuran
+
+JFrame <|-- LoginForm
+JFrame <|-- FormLaundry
+JDialog <|-- RegisterForm
+DefaultTableCellRenderer <|-- StatusBadgeRenderer
+Icon <|.. HamburgerIcon
+
+FormLaundry "1" o-- "0..*" LayananLaundry : daftarLayanan
+FormLaundry *-- HamburgerIcon : creates
+FormLaundry *-- StatusBadgeRenderer : creates
+FormLaundry ..> TrashEntry : uses recycle-bin records
+FormLaundry --> UserSession : current user
+FormLaundry ..> AuthService : account actions
+FormLaundry ..> KoneksiDatabase : reads and writes data
+FormLaundry ..> LaundryKiloan : creates service
+FormLaundry ..> LaundrySatuan : creates service
+FormLaundry ..> LaundryCampuran : creates service
+
+AuthService ..> KoneksiDatabase : database access
+AuthService ..> UserSession : creates and updates session
+LoginForm ..> AuthService : login and password recovery
+LoginForm ..> FormLaundry : opens after login
+LoginForm ..> RegisterForm : opens registration
+RegisterForm --> LoginForm : parent form and callback
+RegisterForm ..> AuthService : registers account
+
+LoginForm ..> BrandLogoHelper : branding
+RegisterForm ..> BrandLogoHelper : branding
+FormLaundry ..> BrandLogoHelper : branding
+Main ..> LoginForm : launches
+Main ..> BrandLogoHelper : prepares logo
